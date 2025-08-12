@@ -1,0 +1,85 @@
+name: LangSmith Evaluations
+
+on:
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: 'Evaluation dataset to use'
+        required: true
+        default: 'sample'
+      target:
+        description: 'Evaluation target to use'
+        required: true
+        default: 'http'
+      experiment_name:
+        description: 'Experiment name'
+        required: false
+        default: ''
+
+jobs:
+  evaluate:
+    name: Run LangSmith Evaluations
+    runs-on: ubuntu-latest
+    
+    env:
+      RAILS_ENV: test
+      LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+      LANGSMITH_PROJECT: ${{ secrets.LANGSMITH_PROJECT || 'ci-evaluations' }}
+      LANGSMITH_EVAL_THRESHOLD: 0.7
+      LANGSMITH_EVAL_TARGET_URL: ${{ secrets.LANGSMITH_EVAL_TARGET_URL || 'http://localhost:3000/api/v1/evaluate' }}
+      
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+      
+      - name: Setup database
+        run: |
+          bundle exec rails db:create
+          bundle exec rails db:schema:load
+      
+      - name: Set experiment name
+        run: |
+          if [ -z "${{ github.event.inputs.experiment_name }}" ]; then
+            echo "EXPERIMENT_NAME=pr_${{ github.event.pull_request.number || github.run_id }}" >> $GITHUB_ENV
+          else
+            echo "EXPERIMENT_NAME=${{ github.event.inputs.experiment_name }}" >> $GITHUB_ENV
+          fi
+      
+      - name: Run evaluations
+        run: |
+          bundle exec rails langsmith:eval[${{ github.event.inputs.dataset || 'sample' }},${{ github.event.inputs.target || 'http' }},${{ env.EXPERIMENT_NAME }}]
+      
+      - name: Generate evaluation summary
+        run: |
+          ruby script/ci/langsmith_export_summary.rb > evaluation_summary.md
+      
+      - name: Upload evaluation results
+        uses: actions/upload-artifact@v3
+        with:
+          name: langsmith-evaluation-results
+          path: |
+            tmp/langsmith/last_eval.json
+            evaluation_summary.md
+      
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const summary = fs.readFileSync('evaluation_summary.md', 'utf8');
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: summary
+            });

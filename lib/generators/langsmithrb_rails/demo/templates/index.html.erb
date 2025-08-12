@@ -1,0 +1,180 @@
+<%# Chat demo index page %>
+<div class="chat-container" data-controller="chat">
+  <div class="chat-header">
+    <h1>LangSmith Rails Demo</h1>
+    <p class="subtitle">A simple chat interface with LangSmith tracing</p>
+  </div>
+  
+  <div class="chat-messages" id="chat-messages">
+    <% if @messages.empty? %>
+      <div class="welcome-message">
+        <h2>Welcome to the LangSmith Rails Demo!</h2>
+        <p>This is a simple chat interface that demonstrates LangSmith tracing in a Rails application.</p>
+        <p>Every message you send will be traced with LangSmith, allowing you to monitor and debug your LLM interactions.</p>
+        <p>Try asking a question below to get started!</p>
+      </div>
+    <% else %>
+      <% @messages.each do |message| %>
+        <%= render partial: "message", locals: { message: message } %>
+      <% end %>
+    <% end %>
+  </div>
+  
+  <div class="chat-form">
+    <%= form_with(model: @message, url: chat_index_path, data: { action: "submit->chat#submit" }) do |form| %>
+      <div class="input-group">
+        <%= form.text_area :content, placeholder: "Type your message...", class: "chat-input", data: { chat_target: "input" } %>
+        <button type="submit" class="send-button" data-chat-target="submitButton">
+          Send
+        </button>
+      </div>
+    <% end %>
+  </div>
+  
+  <div class="chat-footer">
+    <p>
+      Powered by LangSmith Rails
+      <% if ENV["LANGSMITH_PROJECT"].present? %>
+        | Project: <%= ENV["LANGSMITH_PROJECT"] %>
+      <% end %>
+    </p>
+  </div>
+</div>
+
+<%# Partial for rendering a message %>
+<% content_for :partials do %>
+  <script type="text/html" id="message-template">
+    <div class="message <%= message.is_user? ? 'user-message' : 'assistant-message' %>">
+      <div class="message-content">
+        <%= message.content %>
+      </div>
+      <div class="message-meta">
+        <span class="message-time"><%= message.created_at.strftime("%H:%M") %></span>
+        <span class="message-role"><%= message.is_user? ? "You" : "Assistant" %></span>
+      </div>
+    </div>
+  </script>
+<% end %>
+
+<style>
+  .chat-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  }
+  
+  .chat-header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eaeaea;
+  }
+  
+  .chat-header h1 {
+    margin-bottom: 5px;
+    color: #333;
+  }
+  
+  .subtitle {
+    color: #666;
+    margin-top: 0;
+  }
+  
+  .chat-messages {
+    height: 500px;
+    overflow-y: auto;
+    padding: 10px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+  
+  .welcome-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: #666;
+  }
+  
+  .welcome-message h2 {
+    color: #333;
+    margin-bottom: 15px;
+  }
+  
+  .message {
+    margin-bottom: 15px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    max-width: 80%;
+    position: relative;
+  }
+  
+  .user-message {
+    background-color: #e1f5fe;
+    margin-left: auto;
+    border-bottom-right-radius: 0;
+  }
+  
+  .assistant-message {
+    background-color: #f0f0f0;
+    margin-right: auto;
+    border-bottom-left-radius: 0;
+  }
+  
+  .message-content {
+    white-space: pre-wrap;
+  }
+  
+  .message-meta {
+    font-size: 0.8em;
+    color: #999;
+    margin-top: 5px;
+    text-align: right;
+  }
+  
+  .chat-form {
+    margin-bottom: 20px;
+  }
+  
+  .input-group {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .chat-input {
+    flex-grow: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: none;
+    height: 60px;
+    font-family: inherit;
+  }
+  
+  .send-button {
+    padding: 10px 20px;
+    background-color: #2196f3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  .send-button:hover {
+    background-color: #0b7dda;
+  }
+  
+  .send-button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+  }
+  
+  .chat-footer {
+    text-align: center;
+    color: #999;
+    font-size: 0.8em;
+    padding-top: 10px;
+    border-top: 1px solid #eaeaea;
+  }
+</style>

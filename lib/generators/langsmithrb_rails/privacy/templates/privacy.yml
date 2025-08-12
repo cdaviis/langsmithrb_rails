@@ -1,0 +1,88 @@
+# LangSmith Privacy Configuration
+# This file configures PII redaction for LangSmith traces
+
+# Default configuration for all environments
+default: &default
+  # Enable or disable PII redaction
+  redact_pii: true
+  
+  # Fields that should never be redacted
+  allowlist_keys:
+    - id
+    - created_at
+    - updated_at
+    - type
+    - status
+    - count
+    - total
+    - name
+    - title
+    - description
+    - category
+    - tags
+    - "*.id"
+    - "*.type"
+    - "*.status"
+  
+  # Patterns that should be disabled
+  disabled_patterns: []
+  
+  # Specific fields to always redact
+  redact_fields:
+    - password
+    - token
+    - secret
+    - key
+    - credential
+    - auth
+    - ssn
+    - social_security
+    - credit_card
+    - cc_number
+    - cvv
+    - user_data
+    - personal_info
+
+# Development environment
+development:
+  <<: *default
+  # You can override settings for development here
+  # For example, to disable redaction in development:
+  # redact_pii: false
+
+# Test environment
+test:
+  <<: *default
+  # Test-specific settings
+  redact_pii: true
+
+# Production environment
+production:
+  <<: *default
+  # Production-specific settings
+  redact_pii: true
+  
+  # Additional fields to redact in production
+  redact_fields:
+    - password
+    - token
+    - secret
+    - key
+    - credential
+    - auth
+    - ssn
+    - social_security
+    - credit_card
+    - cc_number
+    - cvv
+    - user_data
+    - personal_info
+    - email
+    - phone
+    - address
+    - zip
+    - postal
+    - birthdate
+    - dob
+    - ip_address
+    - location

@@ -1,0 +1,60 @@
+# Sample evaluation dataset
+# This file defines a set of inputs and expected outputs for LLM evaluation
+
+name: sample_dataset
+description: A sample dataset for evaluating LLM responses
+version: 1.0.0
+
+# Each item in the dataset represents a test case
+items:
+  - id: question_1
+    input:
+      question: "What is the capital of France?"
+    expected_output:
+      answer: "Paris"
+    metadata:
+      category: geography
+      difficulty: easy
+
+  - id: question_2
+    input:
+      question: "Who wrote 'Pride and Prejudice'?"
+    expected_output:
+      answer: "Jane Austen"
+    metadata:
+      category: literature
+      difficulty: easy
+
+  - id: question_3
+    input:
+      question: "What is the formula for calculating the area of a circle?"
+    expected_output:
+      answer: "A = πr²"
+    metadata:
+      category: mathematics
+      difficulty: medium
+
+  - id: question_4
+    input:
+      question: "Explain how a transformer neural network works."
+    expected_output:
+      answer_contains:
+        - "attention mechanism"
+        - "self-attention"
+        - "encoder"
+        - "decoder"
+    metadata:
+      category: machine_learning
+      difficulty: hard
+
+  - id: question_5
+    input:
+      question: "Write a function to check if a string is a palindrome."
+    expected_output:
+      code_contains:
+        - "function"
+        - "return"
+        - "reverse"
+    metadata:
+      category: programming
+      difficulty: medium
